@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Memory Tiles</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            min-height: 100vh;
+            margin: 0;
+            outline: 4px solid red;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+        .game-section {
+            min-height: calc(100vh - 2rem);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            outline: 4px solid blue;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .memory-tile {
+            transition: all 0.3s ease;
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+            opacity: 0;
+            border-radius: 8px;
+            outline: 2px solid white;
+            aspect-ratio: 1/1;
+            width: 100%;
+            height: 100%;
+        }
+        .memory-tile.matched {
+            transform: scale(0.9);
+            outline: 2px solid #fff;
+        }
+        #memoryBoard {
+            outline: 4px solid green;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            width: 90%;
+            max-width: 500px;
+            height: auto;
+            min-height: 300px;
+            margin: 0 auto;
+        }
+        .game-container {
+            outline: 4px solid yellow;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+        }
+        .score-display {
+            outline: 4px solid purple;
+            width: 100%;
+            text-align: center;
+            padding: 0.5rem;
+            color: white;
+            font-size: clamp(1rem, 3vw, 1.25rem);
+        }
+        #memoryRestart, #backToDashboard {
+            outline: 4px solid orange;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        #memoryRestart:hover, #backToDashboard:hover {
+            background-color: white;
+            color: #2563eb;
+        }
+        .buttons-container {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        h1 {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            text-align: center;
+            color: white;
+            margin-bottom: clamp(1rem, 3vw, 2rem);
+        }
+
+        /* Untuk layar sangat kecil */
+        @media (max-width: 400px) {
+            #memoryBoard {
+                gap: 0.5rem;
+            }
+            .buttons-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="game-section">
+        <div class="game-container">
+            <h1 class="font-bold">Memory Tiles</h1>
+            
+            <div class="score-display">
+                Pairs found: <span id="memoryPairs">0</span>/8
+            </div>
+            
+            <div id="memoryBoard"></div>
+            
+            <div class="buttons-container">
+                <button id="memoryRestart">
+                    Restart Game
+                </button>
+                <button id="backToDashboard">
+                    Back to Dashboard
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+    function initMemoryGame() {
+        const board = document.getElementById('memoryBoard');
+        const pairsFoundEl = document.getElementById('memoryPairs');
+        const restartBtn = document.getElementById('memoryRestart');
+        const backToDashboardBtn = document.getElementById('backToDashboard');
+        
+        const colors = [
+            'bg-red-500', 'bg-blue-500', 'bg-green-500', 'bg-yellow-500',
+            'bg-purple-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500',
+            'bg-red-500', 'bg-blue-500', 'bg-green-500', 'bg-yellow-500',
+            'bg-purple-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500'
+        ];
+        
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let canFlip = true;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function createBoard() {
+            board.innerHTML = '';
+            cards = [];
+            flippedCards = [];
+            matchedPairs = 0;
+            pairsFoundEl.textContent = '0';
+            
+            const shuffledColors = shuffle([...colors]);
+            
+            shuffledColors.forEach((color, index) => {
+                const card = document.createElement('div');
+                card.className = `memory-tile cursor-pointer ${color}`;
+                card.dataset.value = color;
+                card.dataset.index = index;
+                card.addEventListener('click', flipCard);
+                board.appendChild(card);
+                cards.push(card);
+            });
+            
+            setTimeout(() => {
+                cards.forEach(card => card.style.opacity = '1');
+            }, 100);
+            
+            setTimeout(() => {
+                cards.forEach(card => card.style.opacity = '0');
+                canFlip = true;
+            }, 3000);
+        }
+
+        function flipCard() {
+            if (!canFlip || flippedCards.includes(this) || this.classList.contains('matched')) return;
+            
+            this.style.opacity = '1';
+            flippedCards.push(this);
+            
+            if (flippedCards.length === 2) {
+                canFlip = false;
+                checkForMatch();
+            }
+        }
+
+        function checkForMatch() {
+            const [card1, card2] = flippedCards;
+            
+            if (card1.dataset.value === card2.dataset.value) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                pairsFoundEl.textContent = matchedPairs;
+                flippedCards = [];
+                canFlip = true;
+                
+                if (matchedPairs === 8) {
+                    setTimeout(() => alert('selamat kamu menang !!!'), 500);
+                }
+            } else {
+                setTimeout(() => {
+                    card1.style.opacity = '0';
+                    card2.style.opacity = '0';
+                    flippedCards = [];
+                    canFlip = true;
+                }, 1000);
+            }
+        }
+
+        restartBtn.addEventListener('click', createBoard);
+        backToDashboardBtn.addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+        createBoard();
+    }
+
+    window.addEventListener('DOMContentLoaded', initMemoryGame);
+    </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Collection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .game-card {
+            transition: all 0.3s ease;
+            transform: translateY(0);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 1;
+        }
+        .game-card-content {
+            position: relative;
+            z-index: 2;
+        }
+        .game-title {
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="py-6 px-4 text-center">
+            <h1 class="text-4xl font-bold text-white mb-2">Koleksi Game</h1>
+            <p class="text-white opacity-80">Pilih lah game favorit Anda untuk dimainkan</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow px-4 pb-12">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Game 2048 -->
+                <a href="280.html" class="game-card h-64 bg-gradient-to-br from-orange-400 to-amber-200 flex items-center justify-center">
+                    <div class="game-card-content text-center p-4">
+                        <h2 class="game-title text-3xl font-bold text-white">2048</h2>
+                        <p class="text-white mt-2">Gabungkan angka untuk mencapai 2048!</p>
+                    </div>
+                </a>
+
+                <!-- Memory Tiles -->
+                <a href="memory.html" class="game-card h-64 bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
+                    <div class="game-card-content text-center p-4">
+                        <h2 class="game-title text-3xl font-bold text-white">Memory Tiles</h2>
+                        <p class="text-white mt-2">Temukan pasangan yang cocok!</p>
+                    </div>
+                </a>
+
+                <!-- Neon Pong -->
+                <a href="neonlop.html" class="game-card h-64 bg-gradient-to-br from-gray-900 to-blue-900 flex items-center justify-center">
+                    <div class="game-card-content text-center p-4">
+                        <h2 class="game-title text-3xl font-bold text-white">Neon Pong</h2>
+                        <p class="text-white mt-2">Game klasik dengan sentuhan neon</p>
+                    </div>
+                </a>
+
+                <!-- Snake Game -->
+                <a href="snake.html" class="game-card h-64 bg-gradient-to-br from-green-500 to-lime-300 flex items-center justify-center">
+                    <div class="game-card-content text-center p-4">
+                        <h2 class="game-title text-3xl font-bold text-white">Snake Game</h2>
+                        <p class="text-white mt-2">Kumpulkan makanan dan tumbuh panjang!</p>
+                    </div>
+                </a>
+
+                <!-- Space Shooter -->
+                <a href="space.html" class="game-card h-64 bg-gradient-to-br from-gray-800 to-emerald-400 flex items-center justify-center">
+                    <div class="game-card-content text-center p-4">
+                        <h2 class="game-title text-3xl font-bold text-white">Space Shooter</h2>
+                        <p class="text-white mt-2">Tembak musuh dan raih skor tinggi!</p>
+                    </div>
+                </a>
+
+                <!-- Tic Tac Toe -->
+                <a href="tictacto.html" class="game-card h-64 bg-gradient-to-br from-indigo-600 to-violet-500 flex items-center justify-center">
+                    <div class="game-card-content text-center p-4">
+                        <h2 class="game-title text-3xl font-bold text-white">Tic Tac Toe</h2>
+                        <p class="text-white mt-2">Game strategi klasik X dan O</p>
+                    </div>
+                </a>
+
+                <!-- Breakout Game -->
+                <a href="breakout.html" class="game-card h-64 bg-gradient-to-br from-pink-500 to-yellow-300 flex items-center justify-center">
+                    <div class="game-card-content text-center p-4">
+                        <h2 class="game-title text-3xl font-bold text-white">Breakout</h2>
+                        <p class="text-white mt-2">Hancurkan bata dengan bola dan papan!</p>
+                    </div>
+                </a>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="py-4 text-center text-white opacity-70">
+            <p>© 2025 Koleksi Game - Dibuat oleh Rian Akbar</p>
+        </footer>
+    </div>
+</body>
+</html>

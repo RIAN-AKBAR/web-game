@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Pong</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #0F172A;
+            color: #E2E8F0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #E2E8F0;
+            text-decoration: none;
+            font-size: 24px;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            text-shadow: 0 0 10px #E2E8F0;
+        }
+        
+        .neon-title {
+            font-size: 3rem;
+            margin: 20px 0;
+            text-shadow: 0 0 10px #E2E8F0, 0 0 20px #E2E8F0;
+            animation: flicker 1.5s infinite alternate;
+        }
+        
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 10px #E2E8F0, 0 0 20px #E2E8F0;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+            }
+        }
+        
+        .score-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            display: flex;
+            justify-content: space-between;
+            width: 300px;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .game-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .game-btn {
+            background-color: rgba(226, 232, 240, 0.1);
+            border: 1px solid rgba(226, 232, 240, 0.3);
+            color: #E2E8F0;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .game-btn:hover {
+            background-color: rgba(226, 232, 240, 0.3);
+            box-shadow: 0 0 10px rgba(226, 232, 240, 0.3);
+        }
+        
+        #gameContainer {
+            width: 90%;
+            max-width: 800px;
+            height: 60vh;
+            border: 2px solid rgba(226, 232, 240, 0.2);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(226, 232, 240, 0.1);
+            position: relative;
+        }
+        
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+        
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            gap: 20px;
+        }
+        
+        .mobile-btn {
+            background-color: rgba(226, 232, 240, 0.1);
+            border: 1px solid rgba(226, 232, 240, 0.3);
+            color: #E2E8F0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+            user-select: none;
+        }
+        
+        .mobile-btn:active {
+            background-color: rgba(226, 232, 240, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .neon-title {
+                font-size: 2rem;
+            }
+            
+            .score {
+                font-size: 1.2rem;
+                width: 250px;
+            }
+            
+            .controls {
+                display: none;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Kembali</a>
+    <h1 class="neon-title">NEON PONG</h1>
+    
+    <div class="score-container">
+        <div class="score">
+            <div>Player: <span id="playerScore">0</span></div>
+            <div>AI: <span id="aiScore">0</span></div>
+        </div>
+        
+        <div class="game-buttons">
+            <button class="game-btn" id="resetBtn">Reset Score</button>
+        </div>
+    </div>
+    
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+    </div>
+    
+    <div class="controls">
+        <p>Gunakan W/S atau tombol ↑/↓ untuk bergerak</p>
+    </div>
+    
+    <div class="mobile-controls">
+        <button class="mobile-btn" id="upBtn">↑</button>
+        <button class="mobile-btn" id="downBtn">↓</button>
+    </div>
+    
+    <script>
+        // Inisialisasi canvas dan context
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Variabel game
+        const ball = {
+            x: 0,
+            y: 0,
+            radius: 10,
+            speed: 5,
+            velocityX: 5,
+            velocityY: 5,
+            color: '#E2E8F0'
+        };
+        
+        const playerPaddle = {
+            x: 20,
+            y: 0,
+            width: 10,
+            height: 100,
+            speed: 8,
+            color: '#E2E8F0'
+        };
+        
+        const aiPaddle = {
+            x: 0,
+            y: 0,
+            width: 10,
+            height: 100,
+            speed: 5,
+            color: '#E2E8F0'
+        };
+        
+        let playerScore = 0;
+        let aiScore = 0;
+        let isUpPressed = false;
+        let isDownPressed = false;
+        let gameRunning = true;
+        
+        // Pastikan canvas di-render dengan benar
+        function initCanvas() {
+            const container = document.getElementById('gameContainer');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            
+            // Inisialisasi ulang posisi elemen game
+            initGameElements();
+        }
+        
+        // Inisialisasi elemen game
+        function initGameElements() {
+            // Posisi paddle
+            playerPaddle.y = canvas.height / 2 - playerPaddle.height / 2;
+            aiPaddle.y = canvas.height / 2 - aiPaddle.height / 2;
+            aiPaddle.x = canvas.width - aiPaddle.width - 10;
+            
+            // Posisi bola
+            resetBall();
+        }
+        
+        // Fungsi reset score
+        function resetScore() {
+            playerScore = 0;
+            aiScore = 0;
+            document.getElementById('playerScore').textContent = '0';
+            document.getElementById('aiScore').textContent = '0';
+        }
+        
+        // Fungsi gambar
+        function drawBall() {
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fillStyle = ball.color;
+            ctx.fill();
+            ctx.closePath();
+            
+            ctx.shadowColor = '#E2E8F0';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.closePath();
+            ctx.shadowColor = 'transparent';
+        }
+        
+        function drawPaddle(paddle) {
+            ctx.beginPath();
+            ctx.rect(paddle.x, paddle.y, paddle.width, paddle.height);
+            const gradient = ctx.createLinearGradient(paddle.x, paddle.y, paddle.x + paddle.width, paddle.y + paddle.height);
+            gradient.addColorStop(0, '#0ff');
+            gradient.addColorStop(1, '#0fa');
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            ctx.closePath();
+            
+            ctx.shadowColor = paddle.color;
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.rect(paddle.x, paddle.y, paddle.width, paddle.height);
+            ctx.fill();
+            ctx.closePath();
+            ctx.shadowColor = 'transparent';
+        }
+        
+        function drawNet() {
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.3)';
+            ctx.setLineDash([10, 15]);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        
+        // Logika game
+        function collision(b, p) {
+            return b.x + b.radius > p.x &&
+                   b.x - b.radius < p.x + p.width &&
+                   b.y + b.radius > p.y &&
+                   b.y - b.radius < p.y + p.height;
+        }
+        
+        function resetBall() {
+            ball.x = canvas.width / 2;
+            ball.y = canvas.height / 2;
+            ball.velocityX = 5 * (Math.random() > 0.5 ? 1 : -1);
+            ball.velocityY = 5 * (Math.random() * 2 - 1);
+            ball.speed = 5;
+        }
+        
+        function update() {
+            if (!gameRunning) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawNet();
+            drawBall();
+            drawPaddle(playerPaddle);
+            drawPaddle(aiPaddle);
+            
+            // Gerakan bola
+            ball.x += ball.velocityX;
+            ball.y += ball.velocityY;
+            
+            // Tabrakan dengan atas/bawah
+            if (ball.y - ball.radius < 0 || ball.y + ball.radius > canvas.height) {
+                ball.velocityY = -ball.velocityY;
+            }
+            
+            // Tabrakan dengan paddle
+            let paddle = ball.x < canvas.width / 2 ? playerPaddle : aiPaddle;
+            if (collision(ball, paddle)) {
+                let hitPoint = (ball.y - (paddle.y + paddle.height / 2)) / (paddle.height / 2);
+                let angle = hitPoint * Math.PI / 4;
+                
+                let direction = ball.x < canvas.width / 2 ? 1 : -1;
+                ball.velocityX = direction * ball.speed * Math.cos(angle);
+                ball.velocityY = ball.speed * Math.sin(angle);
+                
+                ball.speed += 0.5;
+            }
+            
+            // AI paddle
+            aiPaddle.y += ((ball.y - (aiPaddle.y + aiPaddle.height / 2))) * 0.1;
+            aiPaddle.y = Math.max(0, Math.min(canvas.height - aiPaddle.height, aiPaddle.y));
+            
+            // Player paddle movement - diperbaiki
+            if (isUpPressed) {
+                playerPaddle.y = Math.max(0, playerPaddle.y - playerPaddle.speed);
+            }
+            if (isDownPressed) {
+                playerPaddle.y = Math.min(canvas.height - playerPaddle.height, playerPaddle.y + playerPaddle.speed);
+            }
+            
+            // Skor
+            if (ball.x - ball.radius < 0) {
+                aiScore++;
+                document.getElementById('aiScore').textContent = aiScore;
+                resetBall();
+            } else if (ball.x + ball.radius > canvas.width) {
+                playerScore++;
+                document.getElementById('playerScore').textContent = playerScore;
+                resetBall();
+            }
+        }
+        
+        // Event listeners
+        function handleKeyDown(e) {
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                isUpPressed = true;
+            } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                isDownPressed = true;
+            }
+        }
+        
+        function handleKeyUp(e) {
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                isUpPressed = false;
+            } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                isDownPressed = false;
+            }
+        }
+        
+        // Mobile controls
+        document.getElementById('upBtn').addEventListener('touchstart', () => isUpPressed = true);
+        document.getElementById('upBtn').addEventListener('touchend', () => isUpPressed = false);
+        document.getElementById('downBtn').addEventListener('touchstart', () => isDownPressed = true);
+        document.getElementById('downBtn').addEventListener('touchend', () => isDownPressed = false);
+        
+        // Reset score button
+        document.getElementById('resetBtn').addEventListener('click', resetScore);
+                
+        // Prevent default touch behavior
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.classList.contains('mobile-btn') || 
+                e.target.classList.contains('back-btn') ||
+                e.target.classList.contains('game-btn')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+        
+        // Initialize game
+        window.addEventListener('load', () => {
+            initCanvas();
+            // Tambahkan event listeners untuk keyboard
+            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keyup', handleKeyUp);
+            gameLoop();
+        });
+        
+        window.addEventListener('resize', () => {
+            initCanvas();
+        });
+        
+        // Pastikan untuk menghapus event listeners saat tidak digunakan
+        window.addEventListener('blur', () => {
+            isUpPressed = false;
+            isDownPressed = false;
+        });
+        
+        // Game loop
+        function gameLoop() {
+            update();
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>

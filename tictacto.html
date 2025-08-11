@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tic Tac Toe</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+            min-height: 100vh;
+            margin: 0;
+            touch-action: manipulation;
+        }
+        .game-section {
+            min-height: 100vh;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .cell {
+            border: 2px solid white;
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .size-btn {
+            transition: all 0.3s ease;
+            min-width: 60px;
+        }
+        .size-btn.active {
+            background-color: white;
+            color: #2563eb;
+            transform: scale(1.05);
+        }
+        #ticTacToeBoard {
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            width: 90vw;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        @media (max-width: 640px) {
+            .cell {
+                font-size: 1.5rem;
+            }
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            .action-btn {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="game-section">
+        <h1 class="text-3xl md:text-4xl font-bold text-center text-white mb-6">Tic Tac Toe</h1>
+        <div class="flex flex-col items-center gap-6 w-full max-w-md px-4">
+            <div class="text-white text-lg md:text-xl mb-2">
+                Current Player: <span id="currentPlayer" class="font-bold">X</span>
+            </div>
+            
+            <div class="flex gap-3 mb-4 w-full justify-center">
+                <button id="size3x3" class="size-btn active px-3 py-2 bg-white bg-opacity-20 text-white rounded-lg text-sm md:text-base">
+                    3×3
+                </button>
+                <button id="size4x4" class="size-btn px-3 py-2 bg-white bg-opacity-20 text-white rounded-lg text-sm md:text-base">
+                    4×4
+                </button>
+                <button id="size6x6" class="size-btn px-3 py-2 bg-white bg-opacity-20 text-white rounded-lg text-sm md:text-base">
+                    6×6
+                </button>
+            </div>
+            
+            <div id="ticTacToeBoard" class="grid grid-cols-3 gap-0"></div>
+            
+            <div class="action-buttons">
+                <button id="ticTacToeRestart" class="action-btn bg-white text-indigo-600 hover:bg-indigo-100 shadow-lg">
+                    Restart Game
+                </button>
+                <button id="goToDashboard" class="action-btn bg-indigo-700 text-white hover:bg-indigo-800 shadow-lg">
+                    Kembali ke Dasbor
+                </button>
+            </div>
+        </div>
+    </section>
+    <script>
+    function initTicTacToe() {
+        const board = document.getElementById('ticTacToeBoard');
+        const currentPlayerEl = document.getElementById('currentPlayer');
+        const restartBtn = document.getElementById('ticTacToeRestart');
+        const goToDashboardBtn = document.getElementById('goToDashboard');
+        const size3x3Btn = document.getElementById('size3x3');
+        const size4x4Btn = document.getElementById('size4x4');
+        const size6x6Btn = document.getElementById('size6x6');
+        
+        let currentPlayer = 'X';
+        let gameBoard = [];
+        let gameActive = true;
+        let boardSize = 3;
+        let winningConditions = [];
+        let winLength = 3; // Default win condition
+        
+        // Fungsi untuk kembali ke dasbor
+        function goToDashboard() {
+            // Ganti URL ini dengan URL dasbor Anda yang sebenarnya
+            window.location.href = "index.html"; 
+            // Atau bisa juga menggunakan:
+            // window.location.href = "/"; // Untuk kembali ke home page
+            // window.history.back(); // Untuk kembali ke halaman sebelumnya
+        }
+        
+        function calculateWinningConditions(size, length) {
+            const conditions = [];
+            
+            // Baris
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j <= size - length; j++) {
+                    const row = [];
+                    for (let k = 0; k < length; k++) {
+                        row.push(i * size + j + k);
+                    }
+                    conditions.push(row);
+                }
+            }
+            
+            // Kolom
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j <= size - length; j++) {
+                    const col = [];
+                    for (let k = 0; k < length; k++) {
+                        col.push(j * size + i + k * size);
+                    }
+                    conditions.push(col);
+                }
+            }
+            
+            // Diagonal kiri ke kanan
+            for (let i = 0; i <= size - length; i++) {
+                for (let j = 0; j <= size - length; j++) {
+                    const diag1 = [];
+                    for (let k = 0; k < length; k++) {
+                        diag1.push((i + k) * size + (j + k));
+                    }
+                    conditions.push(diag1);
+                }
+            }
+            
+            // Diagonal kanan ke kiri
+            for (let i = 0; i <= size - length; i++) {
+                for (let j = length - 1; j < size; j++) {
+                    const diag2 = [];
+                    for (let k = 0; k < length; k++) {
+                        diag2.push((i + k) * size + (j - k));
+                    }
+                    conditions.push(diag2);
+                }
+            }
+            
+            return conditions;
+        }
+        
+        function createBoard() {
+            board.innerHTML = '';
+            gameBoard = Array(boardSize * boardSize).fill('');
+            currentPlayer = 'X';
+            currentPlayerEl.textContent = currentPlayer;
+            gameActive = true;
+            
+            // Set win condition length based on board size
+            winLength = boardSize === 6 ? 6 : 3;
+            winningConditions = calculateWinningConditions(boardSize, winLength);
+            
+            // Update grid classes
+            board.className = `grid gap-0 w-full max-w-[400px] aspect-square`;
+            board.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+            
+            for (let i = 0; i < boardSize * boardSize; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell bg-white bg-opacity-0 hover:bg-opacity-20 text-white font-bold';
+                cell.dataset.index = i;
+                
+                // Adjust font size based on board size
+                if (boardSize === 6) {
+                    cell.style.fontSize = '1.2rem';
+                } else if (boardSize === 4) {
+                    cell.style.fontSize = '2rem';
+                } else {
+                    cell.style.fontSize = '3rem';
+                }
+                
+                // Touch and click events
+                cell.addEventListener('click', handleCellClick);
+                cell.addEventListener('touchend', handleCellClick, {passive: true});
+                
+                board.appendChild(cell);
+            }
+        }
+        
+        function handleCellClick(e) {
+            e.preventDefault();
+            if (!gameActive) return;
+            
+            const cell = e.currentTarget;
+            const index = cell.dataset.index;
+            
+            if (gameBoard[index] !== '') return;
+            
+            gameBoard[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+            cell.style.pointerEvents = 'none';
+            
+            checkResult();
+        }
+        
+        function checkResult() {
+            let roundWon = false;
+            let winningCells = [];
+            
+            for (let i = 0; i < winningConditions.length; i++) {
+                const condition = winningConditions[i];
+                let allSame = true;
+                
+                // Check if all cells in condition are the same and not empty
+                for (let j = 1; j < condition.length; j++) {
+                    if (gameBoard[condition[j]] === '' || gameBoard[condition[j]] !== gameBoard[condition[0]]) {
+                        allSame = false;
+                        break;
+                    }
+                }
+                
+                if (allSame && gameBoard[condition[0]] !== '') {
+                    roundWon = true;
+                    winningCells = condition;
+                    break;
+                }
+            }
+            
+            if (roundWon) {
+                // Highlight winning cells
+                winningCells.forEach(index => {
+                    document.querySelector(`[data-index="${index}"]`).style.backgroundColor = 'rgba(74, 222, 128, 0.5)';
+                });
+                
+                setTimeout(() => {
+                    alert(`Player ${currentPlayer} wins!`);
+                }, 100);
+                gameActive = false;
+            } else if (!gameBoard.includes('')) {
+                setTimeout(() => {
+                    alert("It's a draw!");
+                }, 100);
+                gameActive = false;
+            } else {
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                currentPlayerEl.textContent = currentPlayer;
+            }
+        }
+        
+        function setBoardSize(size) {
+            boardSize = size;
+            
+            // Update active button
+            size3x3Btn.classList.remove('active');
+            size4x4Btn.classList.remove('active');
+            size6x6Btn.classList.remove('active');
+            
+            if (size === 3) size3x3Btn.classList.add('active');
+            if (size === 4) size4x4Btn.classList.add('active');
+            if (size === 6) size6x6Btn.classList.add('active');
+            
+            createBoard();
+        }
+        
+        restartBtn.addEventListener('click', createBoard);
+        goToDashboardBtn.addEventListener('click', goToDashboard);
+        size3x3Btn.addEventListener('click', () => setBoardSize(3));
+        size4x4Btn.addEventListener('click', () => setBoardSize(4));
+        size6x6Btn.addEventListener('click', () => setBoardSize(6));
+        
+        // Initialize with 3x3 board
+        createBoard();
+        
+        // Prevent zoom on double-tap
+        document.addEventListener('dblclick', (e) => e.preventDefault());
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 1) e.preventDefault();
+        }, {passive: false});
+    }
+    
+    window.onload = initTicTacToe;
+    </script>
+</body>
+</html>
